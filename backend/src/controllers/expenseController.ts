@@ -153,3 +153,42 @@ export const deleteExpense = async (req: Request, res: Response): Promise<void> 
     message: 'Expense deleted successfully',
   });
 };
+
+export const updateExpense = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  const updateData = req.body;
+
+  const expense = await Expense.findById(id);
+  if (!expense) {
+    res.status(404).json({ success: false, message: 'Expense not found' });
+    return;
+  }
+
+  if (updateData.category) expense.category = updateData.category;
+  if (updateData.amount !== undefined) expense.amount = Number(updateData.amount);
+  if (updateData.paymentMethod) expense.paymentMethod = updateData.paymentMethod;
+  if (updateData.description) expense.description = updateData.description;
+  if (updateData.notes !== undefined) expense.notes = updateData.notes;
+  if (updateData.date) expense.date = new Date(updateData.date);
+
+  await expense.save();
+
+  // Also synchronize corresponding capital transaction
+  await CapitalTransaction.updateMany(
+    { referenceId: expense.expenseId },
+    {
+      $set: {
+        amount: expense.amount,
+        date: expense.date,
+        description: `Expense [${expense.category}]: ${expense.description}`,
+        paymentMethod: expense.paymentMethod,
+      },
+    }
+  );
+
+  res.json({
+    success: true,
+    message: 'Expense updated successfully',
+    data: expense,
+  });
+};

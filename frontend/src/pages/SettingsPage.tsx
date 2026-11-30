@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Settings,
   Lock,
@@ -22,6 +22,20 @@ export const SettingsPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [healthStatus, setHealthStatus] = useState<any>(null);
+
+  useEffect(() => {
+    const checkHealth = async () => {
+      try {
+        const start = Date.now();
+        const res = await axiosClient.get('/health');
+        setHealthStatus({ ...res.data, ping: Date.now() - start });
+      } catch {
+        setHealthStatus({ status: 'OFFLINE' });
+      }
+    };
+    checkHealth();
+  }, []);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,26 +212,26 @@ export const SettingsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span className="text-slate-500 block">Database Engine</span>
+            <span className="text-slate-500 block">Database & Cluster</span>
             <span className="font-bold text-white mt-1 flex items-center space-x-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>MongoDB Enterprise (WiredTiger)</span>
+              <span className={`w-2 h-2 rounded-full ${healthStatus?.status === 'UP' ? 'bg-emerald-400' : 'bg-rose-400'}`}></span>
+              <span>{healthStatus?.status === 'UP' ? 'Connected (WiredTiger)' : 'Checking DB...'}</span>
             </span>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span className="text-slate-500 block">API Architecture</span>
+            <span className="text-slate-500 block">API Server Health</span>
             <span className="font-bold text-white mt-1 flex items-center space-x-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-400"></span>
-              <span>Node.js / Express REST MVC</span>
+              <span className={`w-2 h-2 rounded-full ${healthStatus?.status === 'UP' ? 'bg-blue-400' : 'bg-rose-400'}`}></span>
+              <span>{healthStatus?.status === 'UP' ? `Active (${healthStatus.ping}ms ping)` : 'Offline'}</span>
             </span>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <span className="text-slate-500 block">Frontend Framework</span>
+            <span className="text-slate-500 block">System Architecture</span>
             <span className="font-bold text-white mt-1 flex items-center space-x-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span>React 19 / Vite / Tailwind</span>
+              <span>Node.js / Express / React 19</span>
             </span>
           </div>
         </div>

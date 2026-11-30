@@ -4,6 +4,7 @@ import {
   getExpenses,
   getExpenseSummary,
   deleteExpense,
+  updateExpense,
 } from '../controllers/expenseController';
 import { authenticate } from '../middleware/authMiddleware';
 import { upload } from '../middleware/uploadMiddleware';
@@ -21,6 +22,7 @@ router.post(
 );
 router.get('/', getExpenses);
 router.get('/summary', getExpenseSummary);
+router.put('/:id', logAudit('UPDATE_EXPENSE', 'Expense'), updateExpense);
 router.delete('/:id', logAudit('DELETE_EXPENSE', 'Expense'), deleteExpense);
 
 export default router;

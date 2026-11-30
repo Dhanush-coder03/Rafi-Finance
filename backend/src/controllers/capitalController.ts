@@ -148,3 +148,31 @@ export const getCapitalLedger = async (req: Request, res: Response): Promise<voi
     },
   });
 };
+
+export const deleteCapitalTransaction = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  const transaction = await CapitalTransaction.findOne({
+    $or: [{ _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }, { transactionId: id }],
+  });
+
+  if (!transaction) {
+    res.status(404).json({ success: false, message: 'Capital transaction not found' });
+    return;
+  }
+
+  // Prevent deleting automated loan transactions from the capital screen to preserve ledger integrity
+  if (['LOAN_DISBURSEMENT', 'LOAN_COLLECTION'].includes(transaction.type)) {
+    res.status(400).json({
+      success: false,
+      message: 'Automated loan disbursement or collection records cannot be directly deleted from capital ledger.',
+    });
+    return;
+  }
+
+  await CapitalTransaction.findByIdAndDelete(transaction._id);
+
+  res.json({
+    success: true,
+    message: 'Capital transaction voided and deleted successfully',
+  });
+};

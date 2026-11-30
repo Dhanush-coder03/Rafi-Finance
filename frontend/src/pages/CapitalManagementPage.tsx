@@ -9,6 +9,7 @@ import {
   TrendingDown,
   X,
   FileText,
+  Trash2,
 } from 'lucide-react';
 import { axiosClient } from '../api/axiosClient';
 import { toast } from '../components/ui/Toast';
@@ -57,6 +58,19 @@ export const CapitalManagementPage: React.FC = () => {
   useEffect(() => {
     fetchCapitalData();
   }, []);
+
+  const handleDeleteCapital = async (id: string, txId: string) => {
+    if (!window.confirm(`Are you sure you want to void capital transaction "${txId}"?`)) return;
+    try {
+      const res = await axiosClient.delete(`/capital/${id}`);
+      if (res.data.success) {
+        toast.success('Transaction Voided', `${txId} removed from capital ledger.`);
+        fetchCapitalData();
+      }
+    } catch (err: any) {
+      toast.error('Void Failed', err.response?.data?.message || 'Failed to void transaction');
+    }
+  };
 
   const handleAddCapital = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,18 +190,19 @@ export const CapitalManagementPage: React.FC = () => {
                 <th className="py-3 px-3">Method</th>
                 <th className="py-3 px-3">Description</th>
                 <th className="py-3 px-3 text-right">Impact Amount</th>
+                <th className="py-3 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     Loading cash ledger...
                   </td>
                 </tr>
               ) : ledger.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     No capital transactions recorded yet.
                   </td>
                 </tr>
@@ -218,6 +233,17 @@ export const CapitalManagementPage: React.FC = () => {
                         }`}
                       >
                         {isInflow ? '+' : '-'}₹{t.amount?.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        {['INITIAL_CAPITAL', 'ADDITIONAL_CAPITAL', 'CAPITAL_WITHDRAWAL', 'OTHER_INCOME'].includes(t.type) && (
+                          <button
+                            onClick={() => handleDeleteCapital(t._id, t.transactionId)}
+                            className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors text-xs cursor-pointer"
+                            title="Void Capital Transaction"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );

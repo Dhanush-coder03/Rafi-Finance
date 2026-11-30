@@ -9,6 +9,7 @@ import {
   X,
   PieChart as PieIcon,
   Trash2,
+  Pencil,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -36,6 +37,7 @@ export const ExpensesPage: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState<{
@@ -78,7 +80,33 @@ export const ExpensesPage: React.FC = () => {
     fetchExpenses();
   }, []);
 
-  const handleCreateExpense = async (e: React.FormEvent) => {
+  const handleOpenCreate = () => {
+    setEditingExpense(null);
+    setFormData({
+      category: 'OFFICE_RENT',
+      amount: '',
+      date: new Date().toISOString().slice(0, 10),
+      paymentMethod: 'BANK_TRANSFER',
+      description: '',
+      notes: '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (exp: any) => {
+    setEditingExpense(exp);
+    setFormData({
+      category: exp.category || 'OFFICE_RENT',
+      amount: exp.amount || '',
+      date: exp.date ? new Date(exp.date).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
+      paymentMethod: exp.paymentMethod || 'BANK_TRANSFER',
+      description: exp.description || '',
+      notes: exp.notes || '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSaveExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.amount || Number(formData.amount) <= 0) {
       toast.error('Missing Required Field', 'Please enter a valid expense amount');
@@ -91,22 +119,38 @@ export const ExpensesPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const res = await axiosClient.post('/expenses', {
-        ...formData,
-        amount: Number(formData.amount),
-      });
-      if (res.data.success) {
-        toast.success('Expense Recorded', `₹${Number(formData.amount).toLocaleString('en-IN')} logged under ${formData.category.replace('_', ' ')}`);
-        setIsModalOpen(false);
-        setFormData({
-          category: 'OFFICE_RENT',
-          amount: '',
-          date: new Date().toISOString().slice(0, 10),
-          paymentMethod: 'BANK_TRANSFER',
-          description: '',
-          notes: '',
+      if (editingExpense) {
+        // UPDATE via PUT /api/expenses/:id
+        const res = await axiosClient.put(`/expenses/${editingExpense._id}`, {
+          ...formData,
+          amount: Number(formData.amount),
         });
-        fetchExpenses();
+        if (res.data.success) {
+          toast.success('Expense Updated', `${formData.description} updated successfully!`);
+          setIsModalOpen(false);
+          setEditingExpense(null);
+          fetchExpenses();
+        }
+      } else {
+        // CREATE via POST /api/expenses
+        const res = await axiosClient.post('/expenses', {
+          ...formData,
+          amount: Number(formData.amount),
+        });
+        if (res.data.success) {
+          toast.success('Expense Recorded', `₹${Number(formData.amount).toLocaleString('en-IN')} logged under ${formData.category.replace('_', ' ')}`);
+          setIsModalOpen(false);
+          setEditingExpense(null);
+          setFormData({
+            category: 'OFFICE_RENT',
+            amount: '',
+            date: new Date().toISOString().slice(0, 10),
+            paymentMethod: 'BANK_TRANSFER',
+            description: '',
+            notes: '',
+          });
+          fetchExpenses();
+        }
       }
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Failed to record expense';
@@ -144,7 +188,7 @@ export const ExpensesPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenCreate}
           className="flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -248,13 +292,22 @@ export const ExpensesPage: React.FC = () => {
                     <td className="py-3 px-3 font-mono uppercase text-[10px] text-slate-400">{e.paymentMethod}</td>
                     <td className="py-3 px-3 text-slate-300 max-w-sm truncate">{e.description}</td>
                     <td className="py-3 px-3 text-right">
-                      <button
-                        onClick={() => handleDeleteExpense(e._id, e.expenseId)}
-                        className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors text-xs cursor-pointer"
-                        title="Delete Expense Record"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center justify-end space-x-1.5">
+                        <button
+                          onClick={() => handleOpenEdit(e)}
+                          className="inline-flex items-center p-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/30 transition-colors text-xs cursor-pointer"
+                          title="Edit Expense Record"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteExpense(e._id, e.expenseId)}
+                          className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors text-xs cursor-pointer"
+                          title="Delete Expense Record"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -270,10 +323,10 @@ export const ExpensesPage: React.FC = () => {
           <div className="glass-panel w-full max-w-md p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
             <h3 className="text-base font-bold text-white mb-2 flex items-center space-x-2 text-rose-400">
               <TrendingDown className="w-5 h-5" />
-              <span>Record Operating Expense</span>
+              <span>{editingExpense ? 'Edit Operating Expense' : 'Record Operating Expense'}</span>
             </h3>
 
-            <form onSubmit={handleCreateExpense} className="space-y-4 text-xs mt-4">
+            <form onSubmit={handleSaveExpense} className="space-y-4 text-xs mt-4">
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Expense Category *</label>
                 <select
@@ -354,7 +407,7 @@ export const ExpensesPage: React.FC = () => {
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold disabled:opacity-50"
                 >
-                  {submitting ? 'Saving...' : 'Record Expense'}
+                  {submitting ? 'Saving...' : editingExpense ? 'Update Expense' : 'Record Expense'}
                 </button>
               </div>
             </form>

@@ -13,6 +13,7 @@ import {
   Coins,
 } from 'lucide-react';
 import { axiosClient } from '../api/axiosClient';
+import { toast } from '../components/ui/Toast';
 
 export const LoanDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -44,10 +45,27 @@ export const LoanDetailPage: React.FC = () => {
       setActionLoading(true);
       const res = await axiosClient.post(`/loans/${id}/approve`);
       if (res.data.success) {
+        toast.success('Loan Approved', 'Funds disbursed and schedule activated!');
         fetchLoanDetails();
       }
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Approval failed');
+      toast.error('Approval Failed', err.response?.data?.message || 'Approval failed');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (newStatus: string) => {
+    if (!window.confirm(`Are you sure you want to mark this loan as ${newStatus}?`)) return;
+    try {
+      setActionLoading(true);
+      const res = await axiosClient.patch(`/loans/${id}/status`, { status: newStatus });
+      if (res.data.success) {
+        toast.success('Loan Status Updated', `Loan status changed to ${newStatus}`);
+        fetchLoanDetails();
+      }
+    } catch (err: any) {
+      toast.error('Update Failed', err.response?.data?.message || 'Status update failed');
     } finally {
       setActionLoading(false);
     }
@@ -79,13 +97,41 @@ export const LoanDetailPage: React.FC = () => {
 
         <div className="flex items-center space-x-3">
           {loan.status === 'PENDING_APPROVAL' && (
-            <button
-              onClick={handleApprove}
-              disabled={actionLoading}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
-            >
-              {actionLoading ? 'Approving...' : 'Approve & Disburse Funds'}
-            </button>
+            <>
+              <button
+                onClick={handleApprove}
+                disabled={actionLoading}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+              >
+                {actionLoading ? 'Approving...' : 'Approve & Disburse Funds'}
+              </button>
+              <button
+                onClick={() => handleStatusChange('CANCELLED')}
+                disabled={actionLoading}
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {['ACTIVE', 'OVERDUE', 'PARTIALLY_PAID'].includes(loan.status) && (
+            <>
+              <button
+                onClick={() => handleStatusChange('COMPLETED')}
+                disabled={actionLoading}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
+              >
+                Mark Completed
+              </button>
+              <button
+                onClick={() => handleStatusChange('DEFAULTED')}
+                disabled={actionLoading}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition-colors cursor-pointer"
+              >
+                Mark Defaulted
+              </button>
+            </>
           )}
 
           <Link
