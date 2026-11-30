@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import {
+  createExpense,
+  getExpenses,
+  getExpenseSummary,
+} from '../controllers/expenseController';
+import { authenticate } from '../middleware/authMiddleware';
+import { upload } from '../middleware/uploadMiddleware';
+import { logAudit } from '../middleware/auditMiddleware';
+
+const router = Router();
+
+router.use(authenticate);
+
+router.post(
+  '/',
+  upload.single('supportingDocument'),
+  logAudit('CREATE_EXPENSE', 'Expense'),
+  createExpense
+);
+router.get('/', getExpenses);
+router.get('/summary', getExpenseSummary);
+
+export default router;

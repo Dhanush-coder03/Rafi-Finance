@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production builds
+dist/
+*/dist/
+build/
+*/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+*.env
+backend/.env
+
+# Local database files & lock files
+data/
+data/db/
+*.lock
+mongod.lock
+
+# Uploaded documents
+uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs & cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+.cache/
+
+# OS files
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
