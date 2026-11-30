@@ -9,6 +9,7 @@
     "mongo": "\"C:\\Users\\prave\\.cache\\mongodb-binaries\\mongod-x64-win32-7.0.24.exe\" --dbpath ../data/db --port 27017 --bind_ip 127.0.0.1",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "seed": "ts-node src/scripts/seed.ts",
+    "clean:atlas": "ts-node src/scripts/cleanAtlas.ts",
     "test": "jest --detectOpenHandles"
   },
   "keywords": ["finance", "loan-management", "express", "mongodb", "typescript"],
