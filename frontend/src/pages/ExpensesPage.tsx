@@ -8,6 +8,7 @@ import {
   FileText,
   X,
   PieChart as PieIcon,
+  Trash2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -115,6 +116,19 @@ export const ExpensesPage: React.FC = () => {
     }
   };
 
+  const handleDeleteExpense = async (id: string, expId: string) => {
+    if (!window.confirm(`Are you sure you want to delete expense record "${expId}"?`)) return;
+    try {
+      const res = await axiosClient.delete(`/expenses/${id}`);
+      if (res.data.success) {
+        toast.success('Expense Deleted', `${expId} removed successfully.`);
+        fetchExpenses();
+      }
+    } catch (err: any) {
+      toast.error('Deletion Failed', err.response?.data?.message || 'Failed to delete expense');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -204,18 +218,19 @@ export const ExpensesPage: React.FC = () => {
                 <th className="py-3 px-3">Amount</th>
                 <th className="py-3 px-3">Payment Method</th>
                 <th className="py-3 px-3">Description</th>
+                <th className="py-3 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-500">
+                  <td colSpan={7} className="py-12 text-center text-slate-500">
                     Loading expenses...
                   </td>
                 </tr>
               ) : expenses.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-500">
+                  <td colSpan={7} className="py-12 text-center text-slate-500">
                     No operating expenses recorded yet.
                   </td>
                 </tr>
@@ -232,6 +247,15 @@ export const ExpensesPage: React.FC = () => {
                     <td className="py-3 px-3 font-mono font-bold text-rose-400">₹{e.amount?.toLocaleString()}</td>
                     <td className="py-3 px-3 font-mono uppercase text-[10px] text-slate-400">{e.paymentMethod}</td>
                     <td className="py-3 px-3 text-slate-300 max-w-sm truncate">{e.description}</td>
+                    <td className="py-3 px-3 text-right">
+                      <button
+                        onClick={() => handleDeleteExpense(e._id, e.expenseId)}
+                        className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors text-xs cursor-pointer"
+                        title="Delete Expense Record"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}

@@ -4,6 +4,7 @@ import {
   getGuarantors,
   getGuarantorById,
   updateGuarantor,
+  deleteGuarantor,
   uploadGuarantorDocument,
 } from '../controllers/guarantorController';
 import { authenticate } from '../middleware/authMiddleware';
@@ -18,6 +19,7 @@ router.post('/', logAudit('CREATE_GUARANTOR', 'Guarantor'), createGuarantor);
 router.get('/', getGuarantors);
 router.get('/:id', getGuarantorById);
 router.put('/:id', logAudit('UPDATE_GUARANTOR', 'Guarantor'), updateGuarantor);
+router.delete('/:id', logAudit('DELETE_GUARANTOR', 'Guarantor'), deleteGuarantor);
 router.post(
   '/:id/documents',
   upload.single('document'),

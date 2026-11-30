@@ -9,6 +9,8 @@ import {
   X,
   CreditCard,
   Shield,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { axiosClient } from '../api/axiosClient';
 import { toast } from '../components/ui/Toast';
@@ -18,6 +20,7 @@ export const GuarantorsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingGuarantor, setEditingGuarantor] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -51,6 +54,51 @@ export const GuarantorsPage: React.FC = () => {
     fetchGuarantors();
   }, []);
 
+  const handleOpenCreate = () => {
+    setEditingGuarantor(null);
+    setFormData({
+      fullName: '',
+      relationship: 'Friend',
+      mobile: '',
+      alternateMobile: '',
+      address: '',
+      occupation: '',
+      aadhaarNumber: '',
+      panNumber: '',
+      remarks: '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (g: any) => {
+    setEditingGuarantor(g);
+    setFormData({
+      fullName: g.fullName || '',
+      relationship: g.relationship || 'Friend',
+      mobile: g.mobile || '',
+      alternateMobile: g.alternateMobile || '',
+      address: g.address || '',
+      occupation: g.occupation || '',
+      aadhaarNumber: g.aadhaarNumber || '',
+      panNumber: g.panNumber || '',
+      remarks: g.remarks || '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteGuarantor = async (id: string, name: string) => {
+    if (!window.confirm(`Are you sure you want to delete guarantor "${name}"?`)) return;
+    try {
+      const res = await axiosClient.delete(`/guarantors/${id}`);
+      if (res.data.success) {
+        toast.success('Guarantor Deleted', `${name} deleted successfully.`);
+        fetchGuarantors();
+      }
+    } catch (err: any) {
+      toast.error('Deletion Failed', err.response?.data?.message || 'Failed to delete guarantor');
+    }
+  };
+
   const handleCreateGuarantor = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -71,27 +119,29 @@ export const GuarantorsPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const res = await axiosClient.post('/guarantors', formData);
-      if (res.data.success) {
-        toast.success('Guarantor Added', `${res.data.data.fullName} registered successfully!`);
-        setIsModalOpen(false);
-        setFormData({
-          fullName: '',
-          relationship: 'Friend',
-          mobile: '',
-          alternateMobile: '',
-          address: '',
-          occupation: '',
-          aadhaarNumber: '',
-          panNumber: '',
-          remarks: '',
-        });
-        fetchGuarantors();
+      if (editingGuarantor) {
+        // UPDATE via PUT /api/guarantors/:id
+        const res = await axiosClient.put(`/guarantors/${editingGuarantor._id}`, formData);
+        if (res.data.success) {
+          toast.success('Guarantor Updated', `${formData.fullName} updated successfully!`);
+          setIsModalOpen(false);
+          setEditingGuarantor(null);
+          fetchGuarantors();
+        }
+      } else {
+        // CREATE via POST /api/guarantors
+        const res = await axiosClient.post('/guarantors', formData);
+        if (res.data.success) {
+          toast.success('Guarantor Added', `${res.data.data.fullName} registered successfully!`);
+          setIsModalOpen(false);
+          setEditingGuarantor(null);
+          fetchGuarantors();
+        }
       }
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Failed to create guarantor';
+      const msg = err.response?.data?.message || 'Failed to save guarantor';
       setErrorMsg(msg);
-      toast.error('Failed to Add Guarantor', msg);
+      toast.error('Operation Failed', msg);
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +162,7 @@ export const GuarantorsPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenCreate}
           className="flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -133,18 +183,19 @@ export const GuarantorsPage: React.FC = () => {
                 <th className="py-3.5 px-4">Address</th>
                 <th className="py-3.5 px-4">Aadhaar (Masked)</th>
                 <th className="py-3.5 px-4">Backed Loans</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     Loading guarantors...
                   </td>
                 </tr>
               ) : guarantors.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     No guarantors registered yet.
                   </td>
                 </tr>
@@ -176,6 +227,25 @@ export const GuarantorsPage: React.FC = () => {
                         {g.supportedLoans?.length || 0} Loan(s)
                       </span>
                     </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end space-x-1.5">
+                        <button
+                          onClick={() => handleOpenEdit(g)}
+                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors font-medium text-xs cursor-pointer"
+                          title="Edit Guarantor"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteGuarantor(g._id, g.fullName)}
+                          className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors font-medium text-xs cursor-pointer"
+                          title="Delete Guarantor"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -191,7 +261,7 @@ export const GuarantorsPage: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
               <h3 className="text-base font-bold text-white flex items-center space-x-2">
                 <UserCheck className="w-5 h-5 text-emerald-400" />
-                <span>Register Financial Guarantor</span>
+                <span>{editingGuarantor ? 'Edit Financial Guarantor' : 'Register Financial Guarantor'}</span>
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -319,7 +389,11 @@ export const GuarantorsPage: React.FC = () => {
                   disabled={submitting}
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl disabled:opacity-40"
                 >
-                  {submitting ? 'Saving...' : 'Add Guarantor'}
+                  {submitting
+                    ? 'Saving...'
+                    : editingGuarantor
+                    ? 'Update Guarantor'
+                    : 'Add Guarantor'}
                 </button>
               </div>
             </form>

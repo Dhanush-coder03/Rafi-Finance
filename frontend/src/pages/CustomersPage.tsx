@@ -12,6 +12,8 @@ import {
   X,
   Upload,
   CheckCircle,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { axiosClient } from '../api/axiosClient';
 import { toast } from '../components/ui/Toast';
@@ -39,6 +41,7 @@ export const CustomersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -90,6 +93,67 @@ export const CustomersPage: React.FC = () => {
     fetchCustomers();
   };
 
+  const handleOpenCreate = () => {
+    setEditingCustomer(null);
+    setFormData({
+      fullName: '',
+      fatherOrHusbandName: '',
+      dob: '',
+      gender: 'Male',
+      mobile: '',
+      alternateMobile: '',
+      email: '',
+      address: '',
+      city: '',
+      district: '',
+      state: 'Tamil Nadu',
+      pincode: '',
+      occupation: '',
+      monthlyIncome: 0,
+      aadhaarNumber: '',
+      panNumber: '',
+      voterId: '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (c: any) => {
+    setEditingCustomer(c);
+    setFormData({
+      fullName: c.fullName || '',
+      fatherOrHusbandName: c.fatherOrHusbandName || '',
+      dob: c.dob ? new Date(c.dob).toISOString().slice(0, 10) : '',
+      gender: c.gender || 'Male',
+      mobile: c.mobile || '',
+      alternateMobile: c.alternateMobile || '',
+      email: c.email || '',
+      address: c.address || '',
+      city: c.city || '',
+      district: c.district || '',
+      state: c.state || 'Tamil Nadu',
+      pincode: c.pincode || '',
+      occupation: c.occupation || '',
+      monthlyIncome: c.monthlyIncome || 0,
+      aadhaarNumber: c.aadhaarNumber || '',
+      panNumber: c.panNumber || '',
+      voterId: c.voterId || '',
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteCustomer = async (id: string, name: string) => {
+    if (!window.confirm(`Are you sure you want to delete customer "${name}"?`)) return;
+    try {
+      const res = await axiosClient.delete(`/customers/${id}`);
+      if (res.data.success) {
+        toast.success('Customer Deleted', `${name} removed successfully.`);
+        fetchCustomers();
+      }
+    } catch (err: any) {
+      toast.error('Deletion Failed', err.response?.data?.message || 'Failed to delete customer');
+    }
+  };
+
   const handleCreateCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -114,38 +178,35 @@ export const CustomersPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const res = await axiosClient.post('/customers', {
-        ...formData,
-        monthlyIncome: Number(formData.monthlyIncome) || 0,
-      });
-      if (res.data.success) {
-        toast.success('Customer Registered', `${res.data.data.fullName} registered successfully!`);
-        setIsModalOpen(false);
-        setFormData({
-          fullName: '',
-          fatherOrHusbandName: '',
-          dob: '',
-          gender: 'Male',
-          mobile: '',
-          alternateMobile: '',
-          email: '',
-          address: '',
-          city: '',
-          district: '',
-          state: 'Tamil Nadu',
-          pincode: '',
-          occupation: '',
-          monthlyIncome: 0,
-          aadhaarNumber: '',
-          panNumber: '',
-          voterId: '',
+      if (editingCustomer) {
+        // UPDATE via PUT /api/customers/:id
+        const res = await axiosClient.put(`/customers/${editingCustomer._id}`, {
+          ...formData,
+          monthlyIncome: Number(formData.monthlyIncome) || 0,
         });
-        fetchCustomers();
+        if (res.data.success) {
+          toast.success('Customer Updated', `${formData.fullName} updated successfully!`);
+          setIsModalOpen(false);
+          setEditingCustomer(null);
+          fetchCustomers();
+        }
+      } else {
+        // CREATE via POST /api/customers
+        const res = await axiosClient.post('/customers', {
+          ...formData,
+          monthlyIncome: Number(formData.monthlyIncome) || 0,
+        });
+        if (res.data.success) {
+          toast.success('Customer Registered', `${res.data.data.fullName} registered successfully!`);
+          setIsModalOpen(false);
+          setEditingCustomer(null);
+          fetchCustomers();
+        }
       }
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Failed to register customer';
+      const msg = err.response?.data?.message || 'Failed to save customer';
       setErrorMsg(msg);
-      toast.error('Registration Failed', msg);
+      toast.error('Operation Failed', msg);
     } finally {
       setSubmitting(false);
     }
@@ -166,7 +227,7 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenCreate}
           className="flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -279,13 +340,31 @@ export const CustomersPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <Link
-                        to={`/customers/${c._id}`}
-                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-400 hover:bg-blue-600/30 transition-colors font-medium text-xs"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View Profile</span>
-                      </Link>
+                      <div className="flex items-center justify-end space-x-1.5">
+                        <Link
+                          to={`/customers/${c._id}`}
+                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-400 hover:bg-blue-600/30 transition-colors font-medium text-xs"
+                          title="View Profile"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">Profile</span>
+                        </Link>
+                        <button
+                          onClick={() => handleOpenEdit(c)}
+                          className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors font-medium text-xs cursor-pointer"
+                          title="Edit Customer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteCustomer(c._id, c.fullName)}
+                          className="inline-flex items-center p-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors font-medium text-xs cursor-pointer"
+                          title="Delete Customer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -326,7 +405,9 @@ export const CustomersPage: React.FC = () => {
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Register New Customer</h3>
+                  <h3 className="text-base font-bold text-white">
+                    {editingCustomer ? 'Edit Customer Details' : 'Register New Customer'}
+                  </h3>
                   <p className="text-xs text-slate-400">Add personal, address and government KYC details</p>
                 </div>
               </div>
@@ -560,7 +641,11 @@ export const CustomersPage: React.FC = () => {
                   disabled={submitting}
                   className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-500/20 disabled:opacity-50 transition-all cursor-pointer"
                 >
-                  {submitting ? 'Registering...' : 'Register Customer'}
+                  {submitting
+                    ? 'Saving...'
+                    : editingCustomer
+                    ? 'Update Customer'
+                    : 'Register Customer'}
                 </button>
               </div>
             </form>

@@ -39,7 +39,9 @@ axiosClient.interceptors.response.use(
 
     let detail = '';
     if (Array.isArray(resData?.errors) && resData.errors.length > 0) {
-      detail = resData.errors.join(' • ');
+      detail = resData.errors
+        .map((e: any) => (typeof e === 'string' ? e : `${e.field || 'Field'}: ${e.message}`))
+        .join(' • ');
     } else if (resData?.error) {
       detail = String(resData.error);
     } else if (!error.response) {

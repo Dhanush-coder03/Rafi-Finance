@@ -134,3 +134,22 @@ export const getExpenseSummary = async (req: Request, res: Response): Promise<vo
     },
   });
 };
+
+export const deleteExpense = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  const expense = await Expense.findById(id);
+
+  if (!expense) {
+    res.status(404).json({ success: false, message: 'Expense not found' });
+    return;
+  }
+
+  // Remove corresponding capital ledger transaction
+  await CapitalTransaction.deleteMany({ referenceId: expense.expenseId });
+  await Expense.findByIdAndDelete(id);
+
+  res.json({
+    success: true,
+    message: 'Expense deleted successfully',
+  });
+};

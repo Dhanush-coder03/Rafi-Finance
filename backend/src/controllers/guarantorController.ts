@@ -168,3 +168,31 @@ export const uploadGuarantorDocument = async (req: Request, res: Response): Prom
     data: newDoc,
   });
 };
+
+export const deleteGuarantor = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  const guarantor = await Guarantor.findOne({
+    $or: [{ _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }, { guarantorId: id }],
+  });
+
+  if (!guarantor) {
+    res.status(404).json({ success: false, message: 'Guarantor not found' });
+    return;
+  }
+
+  const linkedLoans = await Loan.countDocuments({
+    guarantors: guarantor._id,
+    status: { $in: ['ACTIVE', 'APPROVED', 'OVERDUE'] },
+  });
+
+  if (linkedLoans > 0) {
+    res.status(400).json({
+      success: false,
+      message: `Cannot delete guarantor. They are currently guaranteeing ${linkedLoans} active loan(s).`,
+    });
+    return;
+  }
+
+  await Guarantor.findByIdAndDelete(guarantor._id);
+  res.json({ success: true, message: 'Guarantor deleted successfully' });
+};
