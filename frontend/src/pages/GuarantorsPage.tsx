@@ -418,8 +418,8 @@ export const GuarantorsPage: React.FC = () => {
                   {submitting
                     ? 'Saving...'
                     : editingGuarantor
-                    ? 'Update Guarantor'
-                    : 'Add Guarantor'}
+                      ? 'Update Guarantor'
+                      : 'Add Guarantor'}
                 </button>
               </div>
             </form>

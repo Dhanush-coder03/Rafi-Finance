@@ -15,3 +15,12 @@ export const env = {
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'admin@123',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
 };
+
+if (env.NODE_ENV === 'production') {
+  const missing: string[] = [];
+  if (!process.env.MONGODB_URI) missing.push('MONGODB_URI');
+  if (!process.env.JWT_SECRET) missing.push('JWT_SECRET');
+  if (missing.length > 0) {
+    console.error(`[Config] Missing required production environment variable(s): ${missing.join(', ')}`);
+  }
+}
