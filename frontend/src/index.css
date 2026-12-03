@@ -189,3 +189,22 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Responsive helpers ---------- */
+@media (max-width: 767px) {
+  /* let wide data tables scroll horizontally instead of squashing columns */
+  .overflow-x-auto > table {
+    min-width: 720px;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* comfortable tap targets & no iOS zoom on input focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

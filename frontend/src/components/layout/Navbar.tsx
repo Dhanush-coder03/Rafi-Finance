@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Bell, Shield, Calendar, CheckCircle2, Clock } from 'lucide-react';
+import { Search, Bell, Shield, Calendar, CheckCircle2, Clock, Menu } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { axiosClient } from '../../api/axiosClient';
@@ -9,6 +9,7 @@ interface NavbarProps {
   setDateFilter: (filter: string) => void;
   onOpenNotifications: () => void;
   unreadNotificationsCount: number;
+  onOpenMenu?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -16,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setDateFilter,
   onOpenNotifications,
   unreadNotificationsCount,
+  onOpenMenu,
 }) => {
   const { admin } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,7 +51,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="h-20 border-b border-white/[0.06] bg-[#080d1a]/70 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-20 px-6 flex items-center justify-between">
+    <header className="border-b border-white/[0.06] bg-[#080d1a]/70 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-20 px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      {/* Mobile menu button */}
+      <button
+        onClick={onOpenMenu}
+        className="lg:hidden p-2 -ml-1 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
+        title="Open menu"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+      <div className="lg:hidden flex items-center text-sm font-extrabold tracking-tight text-white">
+        RAFI <span className="gold-gradient-text font-normal ml-1">FINANCE</span>
+      </div>
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
       {/* Search Input */}
       <div className="flex-1 max-w-md hidden md:flex items-center">
@@ -73,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Right Controls: Date Filter, Notifications, Admin Profile */}
-      <div className="flex items-center space-x-4 ml-auto">
+      <div className="flex items-center space-x-2 sm:space-x-4 ml-auto">
         {/* Live Clock */}
         <div className="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800 font-mono text-[11px] text-slate-300">
           <Clock className="w-3.5 h-3.5 text-blue-400" />
@@ -85,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Date Filter Dropdown */}
-        <div className="flex items-center space-x-1.5 bg-slate-900/80 border border-slate-800 hover:border-amber-400/40 transition-colors px-3 py-1.5 rounded-xl">
+        <div className="flex items-center space-x-1.5 bg-slate-900/80 border border-slate-800 hover:border-amber-400/40 transition-colors px-2 sm:px-3 py-1.5 rounded-xl">
           <Calendar className="w-3.5 h-3.5 text-amber-400" />
           <span className="text-xs text-slate-400 hidden sm:inline">Range:</span>
           <select
@@ -132,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </motion.button>
 
         {/* Admin Profile */}
-        <div className="flex items-center space-x-3 pl-2 border-l border-slate-800">
+        <div className="flex items-center space-x-3 pl-2 sm:border-l border-slate-800">
           <div className="relative w-10 h-10 rounded-full conic-border p-[2px] shadow-md shadow-amber-500/20">
             <div className="w-full h-full rounded-full bg-gradient-to-tr from-blue-600 to-amber-400 flex items-center justify-center text-slate-950 font-black text-sm">
               {admin?.name?.charAt(0) || 'A'}

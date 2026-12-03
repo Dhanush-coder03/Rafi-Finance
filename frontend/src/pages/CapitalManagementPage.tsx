@@ -256,8 +256,8 @@ export const CapitalManagementPage: React.FC = () => {
 
       {/* Add Capital Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-panel w-full max-w-md p-5 sm:p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
             <h3 className="text-base font-bold text-white mb-2 flex items-center space-x-2 text-blue-400">
               <Landmark className="w-5 h-5" />
               <span>Inject Capital / Revenue</span>
@@ -296,7 +296,7 @@ export const CapitalManagementPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
                     Source / Investor *

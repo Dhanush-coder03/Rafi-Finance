@@ -261,8 +261,8 @@ export const PenaltyManagementPage: React.FC = () => {
 
       {/* Scan Config Modal */}
       {isScanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-panel w-full max-w-md p-5 sm:p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
             <h3 className="text-base font-bold text-white mb-2 flex items-center space-x-2 text-amber-400">
               <RefreshCw className="w-5 h-5" />
               <span>Configure Overdue Scanner</span>
@@ -287,7 +287,7 @@ export const PenaltyManagementPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
                     Penalty Rate (₹ or %)
@@ -340,8 +340,8 @@ export const PenaltyManagementPage: React.FC = () => {
 
       {/* Waive Penalty Modal */}
       {waiveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-panel w-full max-w-md p-5 sm:p-6 rounded-3xl border border-slate-700 shadow-2xl relative">
             <h3 className="text-base font-bold text-white mb-2 flex items-center space-x-2 text-amber-400">
               <ShieldCheck className="w-5 h-5" />
               <span>Admin Waiver for Penalty {waiveTarget.penaltyId}</span>

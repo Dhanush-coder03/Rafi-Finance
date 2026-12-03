@@ -16,16 +16,21 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface SidebarProps {
   collapsed: boolean;
   setCollapsed: (val: boolean) => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ collapsed: collapsedProp, setCollapsed, mobileOpen = false, onCloseMobile }) => {
   const { logout } = useAuth();
+  // The mobile drawer always shows full labels
+  const collapsed = collapsedProp && !mobileOpen;
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -43,7 +48,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-30 h-screen transition-all duration-300 ease-in-out flex flex-col justify-between border-r border-white/[0.06] bg-gradient-to-b from-[#0a1122]/95 via-[#080e1c]/95 to-[#060a15]/95 backdrop-blur-xl shadow-[8px_0_40px_-20px_rgba(0,0,0,0.8)] ${
+      className={`fixed top-0 left-0 z-40 lg:z-30 h-[100dvh] transition-all duration-300 ease-in-out flex flex-col ${
+        mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+      } justify-between border-r border-white/[0.06] bg-gradient-to-b from-[#0a1122]/95 via-[#080e1c]/95 to-[#060a15]/95 backdrop-blur-xl shadow-[8px_0_40px_-20px_rgba(0,0,0,0.8)] ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
@@ -69,8 +76,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
           </div>
 
           <button
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+            title="Close menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <button
             onClick={() => setCollapsed(!collapsed)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+            className="hidden lg:block p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -78,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
         </div>
 
         {/* Navigation Items */}
-        <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-170px)]">
+        <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100dvh-170px)]">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -86,6 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
                 key={item.path}
                 to={item.path}
                 end={item.path === '/'}
+                onClick={onCloseMobile}
                 className={({ isActive }) =>
                   `relative flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors group ${
                     isActive ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'

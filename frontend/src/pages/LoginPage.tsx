@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import {
@@ -32,7 +32,7 @@ const MoneyVault: React.FC = () => {
   ];
 
   return (
-    <div className="relative w-[340px] h-[340px] xl:w-[400px] xl:h-[400px] mx-auto">
+    <div className="relative mx-auto aspect-square w-[min(380px,40vh)]">
       {/* Rings */}
       <div className="absolute inset-0 rounded-full border border-slate-700/40" />
       <div className="absolute inset-8 rounded-full border border-dashed border-amber-400/20 animate-spin-slower" />
@@ -98,7 +98,7 @@ const MoneyVault: React.FC = () => {
           className="relative"
         >
           <div
-            className="relative w-32 h-32 xl:w-36 xl:h-36 rounded-full flex items-center justify-center text-6xl font-black text-amber-950"
+            className="relative w-[min(9rem,13vh)] h-[min(9rem,13vh)] rounded-full flex items-center justify-center text-[min(3.75rem,6vh)] font-black text-amber-950"
             style={{
               background: 'radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde68a 18%, #f59e0b 52%, #92400e 100%)',
               boxShadow:
@@ -124,6 +124,12 @@ export const LoginPage: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [isSmall, setIsSmall] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+  useEffect(() => {
+    const onResize = () => setIsSmall(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // 3D tilt for the login card
   const mx = useMotionValue(0);
@@ -183,28 +189,28 @@ export const LoginPage: React.FC = () => {
     }`;
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between bg-[#040811] text-slate-100 overflow-hidden font-sans">
+    <div className="relative min-h-[100dvh] w-full flex flex-col justify-between bg-[#040811] text-slate-100 overflow-hidden font-sans">
       <ParticlesBackground />
-      <MoneyStorm notes={12} coins={18} />
+      <MoneyStorm notes={isSmall ? 5 : 12} coins={isSmall ? 8 : 18} key={isSmall ? "s" : "l"} />
 
       {/* Top Header Branding */}
-      <header className="relative z-10 w-full px-6 sm:px-10 py-6 flex items-center justify-between">
+      <header className="relative z-10 w-full px-4 sm:px-10 py-4 [@media(min-height:860px)]:py-6 flex items-center justify-between">
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
           className="flex items-center space-x-3"
         >
-          <div className="relative w-12 h-12 rounded-2xl conic-border p-[1.5px] shadow-lg shadow-amber-500/20">
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-2xl conic-border p-[1.5px] shadow-lg shadow-amber-500/20">
             <div className="w-full h-full bg-[#091224] rounded-2xl flex items-center justify-center [perspective:300px]">
               <span className="text-2xl font-black text-amber-400 animate-coin-spin inline-block">₹</span>
             </div>
           </div>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-white flex items-center">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center">
               RAFI <span className="gold-gradient-text ml-1.5 font-light">FINANCE</span>
             </h1>
-            <p className="text-[11px] text-emerald-400 font-medium tracking-[0.2em] uppercase">
+            <p className="text-[9px] sm:text-[11px] text-emerald-400 font-medium tracking-[0.15em] sm:tracking-[0.2em] uppercase">
               Enterprise Loan & Capital Management
             </p>
           </div>
@@ -226,17 +232,17 @@ export const LoginPage: React.FC = () => {
       </header>
 
       {/* Main Section */}
-      <main className="relative z-10 flex-1 grid lg:grid-cols-2 items-center gap-10 px-4 sm:px-10 py-8 max-w-7xl w-full mx-auto">
+      <main className="relative z-10 flex-1 grid lg:grid-cols-2 items-center gap-6 xl:gap-10 px-4 sm:px-10 py-4 [@media(min-height:860px)]:py-8 max-w-7xl w-full mx-auto">
         {/* Hero (desktop) */}
         <motion.div
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
-          className="hidden lg:flex flex-col items-center text-center space-y-8"
+          className="hidden lg:flex flex-col items-center text-center space-y-5 [@media(min-height:860px)]:space-y-8"
         >
           <MoneyVault />
           <div className="space-y-3 max-w-md">
-            <h2 className="text-4xl xl:text-5xl font-black tracking-tight leading-[1.05]">
+            <h2 className="text-3xl xl:text-4xl [@media(min-height:860px)]:xl:text-5xl font-black tracking-tight leading-[1.05]">
               Every rupee, <br />
               <span className="text-gradient-flow">in motion.</span>
             </h2>
@@ -265,7 +271,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Animated conic border */}
             <div className="relative rounded-3xl conic-border p-[1.5px] shadow-2xl shadow-black/70">
-              <div className="relative rounded-[calc(1.5rem-1.5px)] bg-[#0a1122]/95 backdrop-blur-2xl p-8 sm:p-10 overflow-hidden">
+              <div className="relative rounded-[calc(1.5rem-1.5px)] bg-[#0a1122]/95 backdrop-blur-2xl p-6 sm:p-8 [@media(min-height:860px)]:sm:p-10 overflow-hidden">
                 <motion.div className="absolute inset-0 pointer-events-none" style={{ background: glare }} />
                 <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full bg-amber-400/10 blur-3xl" />
                 <div className="absolute -bottom-24 -left-24 w-48 h-48 rounded-full bg-blue-500/10 blur-3xl" />
@@ -291,12 +297,12 @@ export const LoginPage: React.FC = () => {
                       exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
                       className="relative"
                     >
-                      <div className="text-center mb-8">
+                      <div className="text-center mb-6 [@media(min-height:860px)]:mb-8">
                         <motion.div
                           initial={{ scale: 0, rotate: -30 }}
                           animate={{ scale: 1, rotate: 0 }}
                           transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.3 }}
-                          className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-emerald-400/10 border border-amber-400/30 flex items-center justify-center relative"
+                          className="mx-auto mb-4 w-14 h-14 sm:w-16 sm:h-16 [@media(max-height:760px)]:hidden rounded-2xl bg-gradient-to-br from-amber-400/20 to-emerald-400/10 border border-amber-400/30 flex items-center justify-center relative"
                         >
                           <span className="absolute inset-0 rounded-2xl border border-amber-400/40 animate-pulse-ring" />
                           <Fingerprint className="w-8 h-8 text-amber-300" />
@@ -305,7 +311,7 @@ export const LoginPage: React.FC = () => {
                           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                           <span>Admin Portal Access</span>
                         </div>
-                        <h2 className="text-3xl font-black text-white tracking-tight">Welcome Back</h2>
+                        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Welcome Back</h2>
                         <p className="text-sm text-slate-400 mt-1.5">
                           Enter credentials to manage loans, capital & collections
                         </p>
@@ -326,7 +332,7 @@ export const LoginPage: React.FC = () => {
                         )}
                       </AnimatePresence>
 
-                      <form onSubmit={handleLogin} className="space-y-5">
+                      <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
                         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}>
                           <label className="block text-xs font-medium text-slate-300 mb-1.5 uppercase tracking-wider">
                             Username
@@ -422,13 +428,13 @@ export const LoginPage: React.FC = () => {
             </div>
           </motion.div>
 
-          <p className="text-center text-[11px] text-slate-500 mt-6 lg:hidden">Tip: tap anywhere to make it rain ₹</p>
-          <p className="text-center text-[11px] text-slate-500 mt-6 hidden lg:block">Tip: click anywhere on the background to make it rain ₹</p>
+          <p className="text-center text-[11px] text-slate-500 mt-4 lg:hidden">Tip: tap anywhere to make it rain ₹</p>
+          <p className="text-center text-[11px] text-slate-500 mt-4 hidden lg:block [@media(max-height:760px)]:hidden">Tip: click anywhere on the background to make it rain ₹</p>
         </motion.div>
       </main>
 
       {/* Cute running rabbit across screen animation */}
-      <footer className="relative z-10 w-full py-4 border-t border-slate-800/40 bg-slate-950/50 backdrop-blur-md">
+      <footer className="relative z-10 w-full py-2 [@media(min-height:860px)]:py-4 border-t border-slate-800/40 bg-slate-950/50 backdrop-blur-md">
         <RabbitMoneyAnimation mode="runningAcross" />
         <div className="text-center text-[11px] text-slate-500 mt-2">
           &copy; {new Date().getFullYear()} Rafi Finance Management System. All rights reserved.

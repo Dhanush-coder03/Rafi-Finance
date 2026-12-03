@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
 import { AppAmbientBackground } from '../animations/ParticlesBackground';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
@@ -14,6 +14,12 @@ export const DashboardLayout: React.FC = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const location = useLocation();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // close the mobile drawer whenever the route changes
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname]);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
@@ -46,12 +52,30 @@ export const DashboardLayout: React.FC = () => {
       />
 
       {/* Collapsible Sidebar */}
-      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+      <Sidebar
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+      />
+
+      {/* Mobile drawer backdrop */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div
         className={`relative flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-          collapsed ? 'ml-20' : 'ml-64'
+          collapsed ? 'lg:ml-20' : 'lg:ml-64'
         }`}
       >
         <Navbar
@@ -59,9 +83,10 @@ export const DashboardLayout: React.FC = () => {
           setDateFilter={setDateFilter}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
           unreadNotificationsCount={unreadCount}
+          onOpenMenu={() => setMobileNavOpen(true)}
         />
 
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 px-3 py-4 sm:p-6 lg:p-8 max-w-7xl 2xl:max-w-[1600px] w-full mx-auto">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 14 }}

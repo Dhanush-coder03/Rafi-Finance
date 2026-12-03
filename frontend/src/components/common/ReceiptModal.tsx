@@ -77,8 +77,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, pay
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto print:p-0 print:bg-white">
-      <div className="glass-panel w-full max-w-xl p-6 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl relative my-8 print:border-none print:shadow-none print:bg-white print:text-black">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm overflow-y-auto print:p-0 print:bg-white">
+      <div className="glass-panel w-full max-w-xl p-5 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl relative my-8 print:border-none print:shadow-none print:bg-white print:text-black">
         {/* Modal Controls - Hidden when printing */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-6 print:hidden">
           <div className="flex items-center space-x-2 text-emerald-400">

@@ -286,8 +286,8 @@ export const PaymentCollectionPage: React.FC = () => {
 
       {/* Record Payment Modal */}
       {isRecordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-          <div className="glass-panel w-full max-w-lg p-6 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl relative my-8">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-panel w-full max-w-lg p-5 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl relative my-8">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
               <h3 className="text-base font-bold text-white flex items-center space-x-2">
                 <Coins className="w-5 h-5 text-emerald-400" />
@@ -334,7 +334,7 @@ export const PaymentCollectionPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
                     Amount Received (₹) *
@@ -363,7 +363,7 @@ export const PaymentCollectionPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
                     Payment Method
@@ -441,8 +441,8 @@ export const PaymentCollectionPage: React.FC = () => {
 
       {/* Payment Reversal Modal */}
       {reversingPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="glass-panel w-full max-w-md p-6 rounded-3xl border border-rose-500/30 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-panel w-full max-w-md p-5 sm:p-6 rounded-3xl border border-rose-500/30 shadow-2xl relative">
             <h3 className="text-base font-bold text-white mb-2 flex items-center space-x-2 text-rose-400">
               <RotateCcw className="w-5 h-5" />
               <span>Reverse Payment {reversingPayment.paymentId}</span>
