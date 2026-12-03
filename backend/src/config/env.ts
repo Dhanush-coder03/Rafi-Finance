@@ -9,7 +9,7 @@ export const env = {
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/rafi_finance',
   USE_EMBEDDED_MONGODB: process.env.USE_EMBEDDED_MONGODB !== 'false',
   JWT_SECRET: process.env.JWT_SECRET || 'rafi_finance_secure_jwt_token_key_987654321_secret',
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '24h',
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '30d',
   UPLOAD_DIR: process.env.UPLOAD_DIR || 'uploads',
   ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'admin@123',
