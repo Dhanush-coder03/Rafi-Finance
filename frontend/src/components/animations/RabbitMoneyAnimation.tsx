@@ -12,7 +12,40 @@ export const RabbitMoneyAnimation: React.FC<RabbitProps> = ({
 }) => {
   if (mode === 'securing') {
     return (
-      <div className="flex flex-col items-center justify-center p-6 space-y-4">
+      <div className="flex flex-col items-center justify-center p-6 space-y-6">
+        <div className="relative w-56 h-56 flex items-center justify-center">
+          {/* Orbit rings */}
+          <div className="absolute inset-0 rounded-full border border-slate-700/50" />
+          <div className="absolute inset-0 rounded-full animate-spin-slow" style={{ background: 'conic-gradient(from 0deg, transparent 0deg, rgba(251,191,36,.9) 70deg, transparent 90deg)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))' }} />
+          <div className="absolute inset-5 rounded-full border border-dashed border-emerald-500/30 animate-spin-reverse" />
+          <div className="absolute inset-0 rounded-full bg-amber-400/5 blur-xl" />
+
+          {/* Orbiting coins */}
+          {[0, 1, 2].map((i) => (
+            <motion.div
+              key={i}
+              className="absolute inset-0"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'linear', delay: -i * (3.2 / 3) }}
+            >
+              <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-700 text-[10px] font-black text-amber-950 flex items-center justify-center shadow-lg shadow-amber-500/50">
+                ₹
+              </div>
+            </motion.div>
+          ))}
+
+          {/* Coins raining into the bag */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <motion.div
+              key={`rain-${i}`}
+              className="absolute top-6 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-200 to-amber-600 shadow shadow-amber-500/40"
+              style={{ left: `${38 + i * 6}%` }}
+              initial={{ y: -10, opacity: 0 }}
+              animate={{ y: [-10, 70], opacity: [0, 1, 0], scale: [1, 0.6] }}
+              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2, ease: 'easeIn' }}
+            />
+          ))}
+
         <motion.div
           animate={{
             y: [0, -10, 0],
@@ -157,10 +190,29 @@ export const RabbitMoneyAnimation: React.FC<RabbitProps> = ({
             </motion.g>
           </svg>
         </motion.div>
+        </div>
 
-        <div className="flex items-center space-x-2 text-amber-400 font-semibold tracking-wide animate-pulse text-sm">
-          <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
-          <span>{label}</span>
+        <div className="w-full max-w-xs space-y-3">
+          <div className="flex items-center justify-center space-x-2 text-amber-300 font-semibold tracking-wide text-sm">
+            <span className="relative flex w-2 h-2">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-pulse-ring" />
+              <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
+            </span>
+            <span>{label}</span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-blue-500 via-emerald-400 to-amber-400"
+              initial={{ width: '0%' }}
+              animate={{ width: '100%' }}
+              transition={{ duration: 1.4, ease: [0.4, 0, 0.2, 1] }}
+            />
+          </div>
+          <div className="flex justify-between text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+            <span>Encrypting</span>
+            <span>Verifying</span>
+            <span>Unlocking</span>
+          </div>
         </div>
       </div>
     );
@@ -227,6 +279,16 @@ export const RabbitMoneyAnimation: React.FC<RabbitProps> = ({
               <ellipse cx="96" cy="47" rx="2" ry="1.5" fill="#fb7185" />
             </svg>
           </motion.div>
+
+          {/* Coins bouncing out of the bag behind the rabbit */}
+          {[0, 1, 2, 3].map((i) => (
+            <motion.div
+              key={i}
+              className="absolute left-6 top-6 w-3 h-3 rounded-full bg-gradient-to-br from-amber-200 to-amber-600 shadow shadow-amber-500/50"
+              animate={{ x: [0, -30 - i * 18, -50 - i * 26], y: [0, -18, 34], opacity: [0, 1, 0], rotate: [0, 180, 360] }}
+              transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.22, ease: 'easeOut' }}
+            />
+          ))}
 
           {/* Dropped Floating Coins in trail */}
           <motion.div

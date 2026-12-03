@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './components/ui/Toast';
 import { LoginPage } from './pages/LoginPage';
@@ -24,8 +25,16 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#070b14] flex items-center justify-center text-slate-400 text-xs font-mono">
-        Authenticating Secure Session...
+      <div className="min-h-screen bg-[#060a13] flex flex-col items-center justify-center gap-5 text-slate-400 text-xs font-mono">
+        <div className="relative w-20 h-20">
+          <div className="absolute inset-0 rounded-full border-2 border-slate-800" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-amber-400 border-r-emerald-400 animate-spin" />
+          <div className="absolute inset-3 rounded-full bg-amber-400/10 blur-md" />
+          <div className="absolute inset-0 flex items-center justify-center [perspective:200px]">
+            <span className="text-3xl font-black text-amber-400 inline-block animate-coin-spin">₹</span>
+          </div>
+        </div>
+        <span className="tracking-widest uppercase animate-pulse">Authenticating Secure Session...</span>
       </div>
     );
   }
@@ -39,6 +48,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 export const App: React.FC = () => {
   return (
+    <MotionConfig reducedMotion="user">
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
@@ -74,6 +84,7 @@ export const App: React.FC = () => {
       </BrowserRouter>
     </AuthProvider>
   </ToastProvider>
+    </MotionConfig>
   );
 };
 
