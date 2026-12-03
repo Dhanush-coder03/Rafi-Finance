@@ -12,6 +12,13 @@ const API_BASE_URL = rawApiUrl
     : `${rawApiUrl.replace(/\/+$/, '')}/api`
   : '';
 
+/** Backend origin without the /api suffix (used for /uploads file links). */
+export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, '');
+
+/** Turn a backend-relative path like /uploads/x.pdf into an absolute URL. */
+export const backendFileUrl = (path?: string) =>
+  !path ? '#' : /^https?:\/\//i.test(path) ? path : `${API_ORIGIN}${path.startsWith('/') ? '' : '/'}${path}`;
+
 export const axiosClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -37,7 +44,6 @@ axiosClient.interceptors.response.use(
     if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
       toast.error('Session Expired', 'Please log in again to continue.');
       localStorage.removeItem('token');
-      localStorage.removeItem('admin');
       window.location.href = '/login';
       return Promise.reject(error);
     }

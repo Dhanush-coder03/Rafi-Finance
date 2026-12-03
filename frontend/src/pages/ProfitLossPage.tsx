@@ -20,7 +20,7 @@ export const ProfitLossPage: React.FC = () => {
   const fetchProfitLoss = async () => {
     try {
       setLoading(true);
-      const res = await axiosClient.get(`/profit-loss?dateFilter=${timeFilter}`);
+      const res = await axiosClient.get(`/profit-loss?dateFilter=${encodeURIComponent(timeFilter)}`);
       if (res.data.success) {
         setData(res.data.data);
       }

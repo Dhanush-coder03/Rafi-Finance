@@ -25,7 +25,7 @@ export const LoansPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await axiosClient.get(
-        `/loans?page=${page}&limit=10&search=${search}&status=${statusFilter}`
+        `/loans?page=${page}&limit=10&search=${encodeURIComponent(search)}&status=${statusFilter}`
       );
       if (res.data.success) {
         setLoans(res.data.data);

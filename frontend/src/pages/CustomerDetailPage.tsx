@@ -14,7 +14,7 @@ import {
   Shield,
   Plus,
 } from 'lucide-react';
-import { axiosClient } from '../api/axiosClient';
+import { axiosClient, backendFileUrl } from '../api/axiosClient';
 
 export const CustomerDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -257,7 +257,7 @@ export const CustomerDetailPage: React.FC = () => {
                       <span className="text-[10px] text-slate-400 font-mono">{doc.docType}</span>
                     </div>
                     <a
-                      href={doc.fileUrl}
+                      href={backendFileUrl(doc.fileUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-400 hover:underline flex-shrink-0 text-[11px]"

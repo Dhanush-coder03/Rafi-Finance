@@ -39,7 +39,7 @@ export const GuarantorsPage: React.FC = () => {
   const fetchGuarantors = async () => {
     try {
       setLoading(true);
-      const res = await axiosClient.get(`/guarantors?search=${search}`);
+      const res = await axiosClient.get(`/guarantors?search=${encodeURIComponent(search)}`);
       if (res.data.success) {
         setGuarantors(res.data.data);
       }

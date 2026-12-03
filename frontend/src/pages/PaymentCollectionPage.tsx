@@ -55,7 +55,7 @@ export const PaymentCollectionPage: React.FC = () => {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const res = await axiosClient.get(`/payments?page=${page}&limit=10&search=${search}`);
+      const res = await axiosClient.get(`/payments?page=${page}&limit=10&search=${encodeURIComponent(search)}`);
       if (res.data.success) {
         setPayments(res.data.data);
         setTotalPages(res.data.pagination.totalPages || 1);

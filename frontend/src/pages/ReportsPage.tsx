@@ -35,7 +35,7 @@ export const ReportsPage: React.FC = () => {
   const fetchReport = async () => {
     try {
       setLoading(true);
-      const res = await axiosClient.get(`/reports/${activeReport}?dateFilter=${dateFilter}`);
+      const res = await axiosClient.get(`/reports/${activeReport}?dateFilter=${encodeURIComponent(dateFilter)}`);
       if (res.data.success) {
         setReportData(res.data.data);
       }
@@ -50,10 +50,23 @@ export const ReportsPage: React.FC = () => {
     fetchReport();
   }, [activeReport, dateFilter]);
 
-  const handleExportExcel = () => {
-    const token = localStorage.getItem('token');
-    const url = `http://localhost:5000/api/reports/${activeReport}?dateFilter=${dateFilter}&export=excel`;
-    window.open(url, '_blank');
+  const handleExportExcel = async () => {
+    try {
+      const res = await axiosClient.get(`/reports/${activeReport}`, {
+        params: { dateFilter, export: 'excel' },
+        responseType: 'blob',
+      });
+      const blobUrl = URL.createObjectURL(res.data as Blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `${activeReport}-report-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      console.error('[Excel Export Error]', err);
+    }
   };
 
   const handlePrint = () => {

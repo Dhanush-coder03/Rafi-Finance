@@ -60,7 +60,7 @@ export const DashboardPage: React.FC = () => {
     try {
       setLoading(true);
       const [sumRes, chartRes] = await Promise.all([
-        axiosClient.get(`/dashboard/summary?dateFilter=${dateFilter}`),
+        axiosClient.get(`/dashboard/summary?dateFilter=${encodeURIComponent(dateFilter)}`),
         axiosClient.get(`/dashboard/charts`),
       ]);
 

@@ -24,6 +24,9 @@ import { env } from './config/env';
 export const createApp = () => {
   const app = express();
 
+  // Always serve fresh data: no ETag/304 revalidation
+  app.set('etag', false);
+
   // Security & Utility Middlewares
   app.use(
     helmet({
@@ -46,7 +49,8 @@ export const createApp = () => {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Silent-Error', 'Cache-Control', 'Pragma'],
+      exposedHeaders: ['Content-Disposition'],
     })
   );
   app.use(morgan('dev'));
@@ -69,6 +73,17 @@ export const createApp = () => {
   };
   app.get('/health', healthHandler);
   app.get('/api/health', healthHandler);
+
+  // Disable all HTTP caching for API responses (browser, proxy, CDN)
+  app.use('/api', (_req, res, next) => {
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      Pragma: 'no-cache',
+      Expires: '0',
+      'Surrogate-Control': 'no-store',
+    });
+    next();
+  });
 
   // REST API Routes
   app.use('/api/auth', authRoutes);

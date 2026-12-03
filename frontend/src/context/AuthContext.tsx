@@ -38,7 +38,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         } catch (err) {
           localStorage.removeItem('token');
-          localStorage.removeItem('admin');
           setAdmin(null);
           setToken(null);
         }
@@ -55,7 +54,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const newToken = res.data.token;
       const adminUser = res.data.admin;
       localStorage.setItem('token', newToken);
-      localStorage.setItem('admin', JSON.stringify(adminUser));
       setToken(newToken);
       setAdmin(adminUser);
     } else {
@@ -63,9 +61,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await axiosClient.post('/auth/logout');
+    } catch {
+      // ignore network errors; local session is cleared below
+    }
     localStorage.removeItem('token');
-    localStorage.removeItem('admin');
     setToken(null);
     setAdmin(null);
     window.location.href = '/login';

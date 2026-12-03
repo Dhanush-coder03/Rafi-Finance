@@ -70,7 +70,7 @@ export const CustomersPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await axiosClient.get(
-        `/customers?page=${page}&limit=10&search=${search}&status=${statusFilter !== 'ALL' ? statusFilter : ''}`
+        `/customers?page=${page}&limit=10&search=${encodeURIComponent(search)}&status=${statusFilter !== 'ALL' ? statusFilter : ''}`
       );
       if (res.data.success) {
         setCustomers(res.data.data);
