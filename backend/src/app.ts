@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import path from 'path';
+import mongoose from 'mongoose';
 
 import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/authRoutes';
@@ -57,13 +58,17 @@ export const createApp = () => {
   app.use('/uploads', express.static(uploadPath));
 
   // Health check
-  app.get('/api/health', (req, res) => {
-    res.json({
+  const healthHandler = (_req: express.Request, res: express.Response) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(200).json({
       status: 'UP',
+      database: dbConnected ? 'connected' : 'disconnected',
       system: 'Rafi Finance Management System',
       timestamp: new Date().toISOString(),
     });
-  });
+  };
+  app.get('/health', healthHandler);
+  app.get('/api/health', healthHandler);
 
   // REST API Routes
   app.use('/api/auth', authRoutes);
